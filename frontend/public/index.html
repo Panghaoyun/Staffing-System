@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staffing System - 人力资源管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+        }
+
+        /* 登录页面 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-card {
+            background: rgba(255,255,255,0.98);
+            padding: 48px 40px;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            width: 420px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-card h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .login-card input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* 主布局 */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 侧边栏 - 高级大气 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f23 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 32px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff, #a8a8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 24px 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            margin: 6px 0;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            border-radius: 14px;
+            transition: all 0.3s;
+            gap: 14px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            width: 28px;
+        }
+
+        .user-info {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 16px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(231,76,60,0.8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #e74c3c;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 28px 36px;
+            overflow-y: auto;
+            background: #f5f7fa;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: box-shadow 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f2f6;
+        }
+
+        .card-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        /* 按钮样式 */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(102,126,234,0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f2f6;
+            color: #333;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #e74c3c;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .btn-warning {
+            background: #fff3e0;
+            color: #f39c12;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+
+        /* 表单样式 */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        /* 表格 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f2f6;
+        }
+
+        .data-table th {
+            background: #fafbfc;
+            font-weight: 600;
+            color: #5a5a7a;
+            font-size: 13px;
+        }
+
+        .data-table tr:hover {
+            background: #fafbfc;
+        }
+
+        /* 状态标签 */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-normal { background: #e8f8f0; color: #27ae60; }
+        .status-late { background: #fff3e0; color: #f39c12; }
+
+        /* 快捷打卡卡片 */
+        .quick-clock {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .clock-card {
+            background: linear-gradient(135deg, #667eea08, #764ba208);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(102,126,234,0.15);
+            text-align: center;
+        }
+
+        .clock-card h4 {
+            margin-bottom: 20px;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        /* 仪表盘欢迎卡片 */
+        .welcome-card {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 48px 32px;
+            border-radius: 28px;
+            margin-bottom: 28px;
+        }
+
+        .welcome-card h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .welcome-card p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* 提示框 */
+        .toast-message {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-success { background: linear-gradient(135deg, #27ae60, #219a52); }
+        .toast-error { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .toast-warning { background: linear-gradient(135deg, #f39c12, #e67e22); }
+
+        /* 资源日历 */
+        .resource-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .resource-card {
+            background: #fafbfc;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .resource-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea10, #764ba210);
+        }
+
+        .calendar-container {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .calendar-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .calendar-nav button {
+            padding: 8px 16px;
+            margin: 0 4px;
+            border: none;
+            background: #f0f2f6;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            padding: 12px 0;
+            background: #fafbfc;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            min-height: 100px;
+            padding: 10px;
+            background: #fafbfc;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover {
+            background: #f0f2f6;
+            transform: scale(1.02);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            border: 2px solid #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; }
+            .sidebar-header h2, .sidebar-header p, .nav-item span:last-child, .user-info .user-name, .user-role { display: none; }
+            .nav-item { justify-content: center; }
+            .main-content { padding: 16px; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let currentPage = 'dashboard';
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast-message toast-${type}`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function apiCall(url, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            
+            // 添加时间戳防止缓存
+            let finalUrl = url;
+            const isGet = options.method === 'GET' || !options.method;
+            if (isGet) {
+                const timestamp = Date.now();
+                const separator = url.includes('?') ? '&' : '?';
+                finalUrl = `/api${url}${separator}_t=${timestamp}`;
+            } else {
+                finalUrl = `/api${url}`;
+            }
+            
+            const response = await fetch(finalUrl, { ...options, headers });
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                token = null;
+                currentUser = null;
+                renderLogin();
+                throw new Error('请重新登录');
+            }
+            return response.json();
+        }
+
+        function renderLogin() {
+            document.getElementById('app').innerHTML = `
+                <div class="login-container">
+                    <div class="login-card">
+                        <h1>✨ Staffing System</h1>
+                        <p>智能人力资源管理系统</p>
+                        <input type="text" id="username" placeholder="用户名" value="admin">
+                        <input type="password" id="password" placeholder="密码" value="123456">
+                        <button onclick="login()">登 录</button>
+                        <div id="error" class="error"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.login = async function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (data.token) {
+                    token = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast(`欢迎回来，${data.user.real_name}！`, 'success');
+                    renderMain();
+                } else {
+                    showToast(data.error || '登录失败', 'error');
+                }
+            } catch(e) {
+                showToast(e.message, 'error');
+            }
+        };
+
+        function renderMain() {
+            const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'hrbp';
+            document.getElementById('app').innerHTML = `
+                <div class="app-layout">
+                    <div class="sidebar">
+                        <div class="sidebar-header">
+                            <h2>Staffing</h2>
+                            <p>人力资源系统</p>
+                        </div>
+                        <div class="nav-menu">
+                            <div class="nav-item" onclick="changePage('dashboard')"><span class="nav-icon">📊</span><span>仪表盘</span></div>
+                            <div class="nav-item" onclick="changePage('daily')"><span class="nav-icon">📝</span><span>日报管理</span></div>
+                            <div class="nav-item" onclick="changePage('weekly')"><span class="nav-icon">📋</span><span>周报管理</span></div>
+                            <div class="nav-item" onclick="changePage('clock')"><span class="nav-icon">⏰</span><span>普通打卡</span></div>
+                            <div class="nav-item" onclick="changePage('projectClock')"><span class="nav-icon">📁</span><span>OBG打卡</span></div>
+                            <div class="nav-item" onclick="changePage('resource')"><span class="nav-icon">📅</span><span>资源日历</span></div>
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name">👤 ${currentUser?.real_name}</div>
+                            <div class="user-role">${currentUser?.role === 'admin' ? '系统管理员' : currentUser?.role === 'hrbp' ? 'HRBP' : '员工'}</div>
+                            <button class="logout-btn" onclick="logout()">退出登录</button>
+                        </div>
+                    </div>
+                    <div class="main-content" id="pageContent">
+                        <div class="card">加载中...</div>
+                    </div>
+                </div>
+            `;
+            loadPage(currentPage);
+        }
+
+        window.logout = function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            token = null;
+            currentUser = null;
+            showToast('已安全退出', 'info');
+            renderLogin();
+        };
+
+        window.changePage = function(page) {
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+            loadPage(page);
+        };
+
+// ========== 上班打卡 ==========
+window.quickClock = async function() {
+    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const nowTime = now.toLocaleTimeString('zh-CN', { hour12: false });
+    
+    try {
+        const response = await fetch(`/api/clock-records?user_id=${currentUser.id}&start_date=${today}&end_date=${today}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        const todayRecord = data.list && data.list.length > 0 ? data.list[0] : null;
+        
+        if (todayRecord && todayRecord.clock_in_time) {
+            showToast('今天已经打过上班卡了！', 'warning');
+            return;
+        }
+        
+        let result;
+        if (todayRecord && !todayRecord.clock_in_time) {
+            result = await fetch('/api/clock-records', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ id: todayRecord.id, clock_in_time: nowTime, status: '正常' })
+            });
+        } else {
+            result = await fetch('/api/clock-records', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ 
+                    user_id: currentUser.id, 
+                    user_name: currentUser.real_name, 
+                    team: currentUser.team || '',
+                    clock_date: today, 
+                    clock_in_time: nowTime, 
+                    clock_out_time: null, 
+                    work_hours: 0, 
+                    status: '正常', 
+                    remark: '快捷打卡',
+                    manual_entry_by: currentUser.id
+                })
+            });
+        }
+        
+        if (result.ok) {
+            showToast(`✅ 上班打卡成功！时间：${nowTime}`, 'success');
+            await loadPage('clock');
+        } else {
+            const err = await result.json();
+            showToast('打卡失败: ' + (err.error || '未知错误'), 'error');
+        }
+    } catch(e) { 
+        showToast('打卡失败: ' + e.message, 'error');
+    }
+};
+
+// ========== 下班打卡 ==========
+window.quickClockOut = async function() {
+    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const nowTime = now.toLocaleTimeString('zh-CN', { hour12: false });
+    
+    try {
+        const response = await fetch(`/api/clock-records?user_id=${currentUser.id}&start_date=${today}&end_date=${today}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        
+        let todayRecord = null;
+        if (data.list && data.list.length > 0) {
+            todayRecord = data.list.find(r => r.clock_in_time && r.clock_in_time !== null);
+            if (!todayRecord) todayRecord = data.list[0];
+        }
+        
+        if (!todayRecord || !todayRecord.clock_in_time) {
+            showToast('请先打卡上班！', 'warning');
+            return;
+        }
+        
+        if (todayRecord.clock_out_time) {
+            showToast('今天已经打过下班卡了！', 'warning');
+            return;
+        }
+        
+        const [inHour, inMin] = todayRecord.clock_in_time.split(':');
+        const [outHour, outMin] = nowTime.split(':');
+        let workHours = (parseInt(outHour) - parseInt(inHour)) + (parseInt(outMin) - parseInt(inMin)) / 60;
+        workHours = Math.max(0, workHours.toFixed(1));
+        
+        const updateRes = await fetch('/api/clock-records', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ 
+                id: todayRecord.id, 
+                clock_out_time: nowTime, 
+                work_hours: workHours
+            })
+        });
+        
+        if (updateRes.ok) {
+            showToast(`✅ 下班打卡成功！时间：${nowTime}，今日工作时长：${workHours}小时`, 'success');
+            await loadPage('clock');
+        } else {
+            const err = await updateRes.json();
+            showToast('下班打卡失败: ' + (err.error || '未知错误'), 'error');
+        }
+    } catch(e) { 
+        showToast('下班打卡失败: ' + e.message, 'error');
+    }
+};
+
+        // ========== 加载页面 ==========
+        async function loadPage(page) {
+            const content = document.getElementById('pageContent');
+            if (!content) return;
+            
+            if (page === 'dashboard') {
+                content.innerHTML = `
+                    <div class="welcome-card">
+                        <h2>✨ 欢迎回来，${currentUser?.real_name}</h2>
+                        <p>Staffing System 智能人力资源管理系统</p>
+                    </div>
+                    <div class="quick-clock">
+                        <div class="clock-card"><h4>⏰ 今日打卡</h4><button class="btn-primary" style="width:100%" onclick="quickClock()">上班打卡</button><button class="btn-secondary" style="width:100%; margin-top:12px" onclick="quickClockOut()">下班打卡</button></div>
+                        <div class="clock-card"><h4>📁 快捷OBG打卡</h4><button class="btn-primary" style="width:100%" onclick="quickOBGClock()">项目打卡</button></div>
+                    </div>
+                `;
+            }
+            else if (page === 'daily') { await loadDailyList(content); }
+            else if (page === 'weekly') { await loadWeeklyList(content); }
+            else if (page === 'clock') { await loadClockList(content); }
+            else if (page === 'projectClock') { await loadProjectClockList(content); }
+            else if (page === 'resource') { await loadResourcePage(content); }
+        }
+
+        // ========== 日报 ==========
+        async function loadDailyList(container) {
+            try {
+                const data = await apiCall('/daily-logs?page=1&page_size=100');
+                container.innerHTML = `
+                    <div class="page-header"><h2>日报管理</h2></div>
+                    <div class="card"><div class="card-header"><h3>📝 日报列表</h3><button class="btn-primary" onclick="showDailyForm()">+ 新建日报</button></div>
+                    <table class="data-table"><thead><tr><th>日期</th><th>工作内容</th><th>明日计划</th><th>操作</th></tr></thead><tbody>
+                        ${data.list?.length ? data.list.map(log => `<tr><td style="white-space:nowrap">${log.log_date}</td><td>${log.work_content?.substring(0, 60) || '-'}</td><td>${log.plan_tomorrow?.substring(0, 40) || '-'}<td><button class="btn-warning" onclick="editDaily(${log.id})">编辑</button><button class="btn-danger" onclick="deleteDaily(${log.id})">删除</button></td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center">暂无数据</td></tr>'}
+                    </tbody></table></div>
+                `;
+            } catch(e) { container.innerHTML = `<div class="card">加载失败: ${e.message}</div>`; }
+        }
+
+        window.showDailyForm = function() {
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>新建日报</h2></div><div class="card"><form onsubmit="submitDaily(event)">
+                <div class="form-group"><label>日期</label><input type="date" id="logDate" required value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>工作内容</label><textarea id="workContent" rows="5" required placeholder="请填写今日工作内容..."></textarea></div>
+                <div class="form-group"><label>明日计划</label><textarea id="planTomorrow" rows="3" placeholder="请填写明日工作计划..."></textarea></div>
+                <div class="form-group"><label>遇到的问题</label><textarea id="issues" rows="2" placeholder="请填写遇到的问题..."></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="button" class="btn-secondary" onclick="loadPage('daily')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.submitDaily = async function(e) {
+            e.preventDefault();
+            try {
+                await apiCall('/daily-logs', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: currentUser.id, log_date: document.getElementById('logDate').value, work_content: document.getElementById('workContent').value, plan_tomorrow: document.getElementById('planTomorrow').value, issues: document.getElementById('issues').value })
+                });
+                showToast('保存成功', 'success');
+                await loadPage('daily');
+            } catch(e) { showToast('保存失败: ' + e.message, 'error'); }
+        };
+
+        window.editDaily = async function(id) {
+            const data = await apiCall('/daily-logs?page=1&page_size=100');
+            const log = data.list?.find(l => l.id === id);
+            if (!log) return;
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>编辑日报</h2></div><div class="card"><form onsubmit="updateDaily(event, ${id})">
+                <div class="form-group"><label>日期</label><input type="date" id="logDate" value="${log.log_date}" required></div>
+                <div class="form-group"><label>工作内容</label><textarea id="workContent" rows="5" required>${log.work_content}</textarea></div>
+                <div class="form-group"><label>明日计划</label><textarea id="planTomorrow" rows="3">${log.plan_tomorrow || ''}</textarea></div>
+                <div class="form-group"><label>遇到的问题</label><textarea id="issues" rows="2">${log.issues || ''}</textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">更新</button><button type="button" class="btn-secondary" onclick="loadPage('daily')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.updateDaily = async function(e, id) {
+            e.preventDefault();
+            try {
+                await apiCall('/daily-logs', {
+                    method: 'PUT',
+                    body: JSON.stringify({ id, work_content: document.getElementById('workContent').value, plan_tomorrow: document.getElementById('planTomorrow').value, issues: document.getElementById('issues').value })
+                });
+                showToast('更新成功', 'success');
+                await loadPage('daily');
+            } catch(e) { showToast('更新失败', 'error'); }
+        };
+
+        window.deleteDaily = async function(id) {
+            if (!confirm('确定删除？')) return;
+            try {
+                await apiCall('/daily-logs', { method: 'DELETE', body: JSON.stringify({ id }) });
+                showToast('删除成功', 'success');
+                await loadPage('daily');
+            } catch(e) { showToast('删除失败', 'error'); }
+        };
+
+        // ========== 周报 ==========
+        async function loadWeeklyList(container) {
+            try {
+                const data = await apiCall('/weekly-reports?page=1&page_size=100');
+                container.innerHTML = `
+                    <div class="page-header"><h2>周报管理</h2></div>
+                    <div class="card"><div class="card-header"><h3>📋 周报列表</h3><button class="btn-primary" onclick="showWeeklyForm()">+ 新建周报</button></div>
+                    <table class="data-table"><thead><tr><th>开始日期</th><th>结束日期</th><th>本周总结</th><th>操作</th></tr></thead><tbody>
+                        ${data.list?.length ? data.list.map(r => `<tr><td style="white-space:nowrap">${r.week_start_date}</td><td style="white-space:nowrap">${r.week_end_date}</td><td>${r.summary?.substring(0, 50) || '-'}</td><td><button class="btn-warning" onclick="editWeekly(${r.id})">编辑</button><button class="btn-danger" onclick="deleteWeekly(${r.id})">删除</button></td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center">暂无数据</td></tr>'}
+                    </tbody></table></div>
+                `;
+            } catch(e) { container.innerHTML = `<div class="card">加载失败: ${e.message}</div>`; }
+        }
+
+        window.showWeeklyForm = function() {
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>新建周报</h2></div><div class="card"><form onsubmit="submitWeekly(event)">
+                <div class="form-row"><div class="form-group"><label>开始日期</label><input type="date" id="startDate" required value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>结束日期</label><input type="date" id="endDate" required value="${new Date(Date.now() + 6*24*60*60*1000).toISOString().split('T')[0]}"></div></div>
+                <div class="form-group"><label>本周总结</label><textarea id="summary" rows="5" required placeholder="请填写本周工作总结..."></textarea></div>
+                <div class="form-group"><label>下周计划</label><textarea id="nextWeekPlan" rows="3" placeholder="请填写下周工作计划..."></textarea></div>
+                <div class="form-group"><label>问题与风险</label><textarea id="issues" rows="2" placeholder="请填写遇到的问题..."></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="button" class="btn-secondary" onclick="loadPage('weekly')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.submitWeekly = async function(e) {
+            e.preventDefault();
+            const yearWeek = `${new Date().getFullYear()}-W${Math.ceil((((new Date() - new Date(new Date().getFullYear(),0,1)) / 86400000) + 1) / 7)}`;
+            try {
+                await apiCall('/weekly-reports', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: currentUser.id, year_week: yearWeek, week_start_date: document.getElementById('startDate').value, week_end_date: document.getElementById('endDate').value, summary: document.getElementById('summary').value, next_week_plan: document.getElementById('nextWeekPlan').value, issues: document.getElementById('issues').value })
+                });
+                showToast('保存成功', 'success');
+                await loadPage('weekly');
+            } catch(e) { showToast('保存失败: ' + e.message, 'error'); }
+        };
+
+        window.editWeekly = async function(id) {
+            const data = await apiCall('/weekly-reports?page=1&page_size=100');
+            const r = data.list?.find(w => w.id === id);
+            if (!r) return;
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>编辑周报</h2></div><div class="card"><form onsubmit="updateWeekly(event, ${id})">
+                <div class="form-row"><div class="form-group"><label>开始日期</label><input type="date" id="startDate" value="${r.week_start_date}" required></div><div class="form-group"><label>结束日期</label><input type="date" id="endDate" value="${r.week_end_date}" required></div></div>
+                <div class="form-group"><label>本周总结</label><textarea id="summary" rows="5" required>${r.summary}</textarea></div>
+                <div class="form-group"><label>下周计划</label><textarea id="nextWeekPlan" rows="3">${r.next_week_plan || ''}</textarea></div>
+                <div class="form-group"><label>问题与风险</label><textarea id="issues" rows="2">${r.issues || ''}</textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">更新</button><button type="button" class="btn-secondary" onclick="loadPage('weekly')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.updateWeekly = async function(e, id) {
+            e.preventDefault();
+            try {
+                await apiCall('/weekly-reports', {
+                    method: 'PUT',
+                    body: JSON.stringify({ id, summary: document.getElementById('summary').value, next_week_plan: document.getElementById('nextWeekPlan').value, issues: document.getElementById('issues').value })
+                });
+                showToast('更新成功', 'success');
+                await loadPage('weekly');
+            } catch(e) { showToast('更新失败', 'error'); }
+        };
+
+        window.deleteWeekly = async function(id) {
+            if (!confirm('确定删除？')) return;
+            try {
+                await apiCall('/weekly-reports', { method: 'DELETE', body: JSON.stringify({ id }) });
+                showToast('删除成功', 'success');
+                await loadPage('weekly');
+            } catch(e) { showToast('删除失败', 'error'); }
+        };
+
+        // ========== 普通打卡列表 ==========
+        async function loadClockList(container) {
+            try {
+                const data = await apiCall('/clock-records?page=1&page_size=100');
+                const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'hrbp';
+                container.innerHTML = `
+                    <div class="page-header"><h2>普通打卡管理</h2></div>
+                    <div class="quick-clock"><div class="clock-card"><h4>⏰ 今日打卡</h4><button class="btn-primary" style="width:100%" onclick="quickClock()">上班打卡</button><button class="btn-secondary" style="width:100%; margin-top:12px" onclick="quickClockOut()">下班打卡</button></div></div>
+                    <div class="card"><div class="card-header"><h3>⏰ 打卡记录</h3>${isAdmin ? '<button class="btn-primary" onclick="showClockForm()">+ 手动录入</button>' : ''}</div>
+                    <table class="data-table"><thead><tr><th>日期</th><th>员工</th><th>上班时间</th><th>下班时间</th><th>工作时长</th><th>状态</th><th>操作</th><tr></thead><tbody>
+                        ${data.list?.length ? data.list.map(r => `<tr><td style="white-space:nowrap">${r.clock_date}</td><td>${r.user_name}</td><td>${r.clock_in_time || '-'}</td><td>${r.clock_out_time || '-'}</td><td>${r.work_hours || '-'}</td><td><span class="status-badge status-normal">${r.status}</span></td><td>${isAdmin ? `<button class="btn-warning" onclick="editClock(${r.id})">编辑</button><button class="btn-danger" onclick="deleteClock(${r.id})">删除</button>` : '-'}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center">暂无数据</td></tr>'}
+                    </tbody>
+                </table>
+                </div>
+            `;
+            } catch(e) { container.innerHTML = `<div class="card">加载失败: ${e.message}</div>`; }
+        }
+
+        window.showClockForm = async function() {
+            const users = await apiCall('/users?role=employee&page_size=100');
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>手动录入打卡</h2></div><div class="card"><form onsubmit="submitClock(event)">
+                <div class="form-group"><label>员工</label><select id="userId" required><option value="">请选择</option>${users.list?.map(u => `<option value="${u.id}">${u.real_name} (${u.team||'-'})</option>`).join('')}</select></div>
+                <div class="form-row"><div class="form-group"><label>日期</label><input type="date" id="clockDate" required value="${new Date().toISOString().split('T')[0]}"></div><div class="form-group"><label>状态</label><select id="status"><option>正常</option><option>迟到</option><option>早退</option><option>缺卡</option></select></div></div>
+                <div class="form-row"><div class="form-group"><label>上班时间</label><input type="time" id="clockInTime"></div><div class="form-group"><label>下班时间</label><input type="time" id="clockOutTime"></div></div>
+                <div class="form-group"><label>备注</label><textarea id="remark" rows="2"></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="button" class="btn-secondary" onclick="loadPage('clock')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.submitClock = async function(e) {
+            e.preventDefault();
+            const userId = parseInt(document.getElementById('userId').value);
+            const users = await apiCall('/users?role=employee&page_size=100');
+            const user = users.list?.find(u => u.id === userId);
+            try {
+                await apiCall('/clock-records', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: userId, user_name: user?.real_name || '', team: user?.team || '', clock_date: document.getElementById('clockDate').value, clock_in_time: document.getElementById('clockInTime').value || null, clock_out_time: document.getElementById('clockOutTime').value || null, work_hours: 0, status: document.getElementById('status').value, remark: document.getElementById('remark').value, manual_entry_by: currentUser.id })
+                });
+                showToast('保存成功', 'success');
+                await loadPage('clock');
+            } catch(e) { showToast('保存失败', 'error'); }
+        };
+
+        window.editClock = async function(id) {
+            const data = await apiCall('/clock-records?page=1&page_size=100');
+            const r = data.list?.find(c => c.id === id);
+            if (!r) return;
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>编辑打卡</h2></div><div class="card"><form onsubmit="updateClock(event, ${id})">
+                <div class="form-group"><label>日期</label><input type="date" id="clockDate" value="${r.clock_date}" required></div>
+                <div class="form-row"><div class="form-group"><label>上班时间</label><input type="time" id="clockInTime" value="${r.clock_in_time || ''}"></div><div class="form-group"><label>下班时间</label><input type="time" id="clockOutTime" value="${r.clock_out_time || ''}"></div></div>
+                <div class="form-group"><label>状态</label><select id="status"><option ${r.status==='正常'?'selected':''}>正常</option><option ${r.status==='迟到'?'selected':''}>迟到</option><option ${r.status==='早退'?'selected':''}>早退</option><option ${r.status==='缺卡'?'selected':''}>缺卡</option></select></div>
+                <div class="form-group"><label>备注</label><textarea id="remark" rows="2">${r.remark || ''}</textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">更新</button><button type="button" class="btn-secondary" onclick="loadPage('clock')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.updateClock = async function(e, id) {
+            e.preventDefault();
+            try {
+                await apiCall('/clock-records', {
+                    method: 'PUT',
+                    body: JSON.stringify({ id, clock_in_time: document.getElementById('clockInTime').value || null, clock_out_time: document.getElementById('clockOutTime').value || null, status: document.getElementById('status').value, remark: document.getElementById('remark').value })
+                });
+                showToast('更新成功', 'success');
+                await loadPage('clock');
+            } catch(e) { showToast('更新失败', 'error'); }
+        };
+
+        window.deleteClock = async function(id) {
+            if (!confirm('确定删除？')) return;
+            try {
+                await apiCall('/clock-records', { method: 'DELETE', body: JSON.stringify({ id }) });
+                showToast('删除成功', 'success');
+                await loadPage('clock');
+            } catch(e) { showToast('删除失败', 'error'); }
+        };
+
+        // ========== OBG打卡（支持跨天、编辑、删除） ==========
+        window.quickOBGClock = async function() {
+            const projects = await apiCall('/projects');
+            if (!projects || projects.length === 0) {
+                showToast('暂无可用项目', 'warning');
+                return;
+            }
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>快捷OBG打卡</h2></div><div class="card"><form onsubmit="quickSubmitOBG(event)">
+                <div class="form-group"><label>选择项目</label><select id="projectId" required>${projects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('')}</select></div>
+                <div class="form-group"><label>打卡日期</label><input type="date" id="clockDate" required value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-row"><div class="form-group"><label>开始时间</label><input type="time" id="startTime" required></div><div class="form-group"><label>结束时间</label><input type="time" id="endTime" required></div></div>
+                <div class="form-group"><label>工作内容</label><textarea id="workContent" rows="3" required></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">提交打卡</button><button type="button" class="btn-secondary" onclick="loadPage('projectClock')">取消</button></div>
+            </form></div>`;
+        };
+
+        // 计算跨天工时
+        function calculateCrossDayHours(startTime, endTime) {
+            const [startHour, startMin] = startTime.split(':');
+            const [endHour, endMin] = endTime.split(':');
+            let endHourNum = parseInt(endHour);
+            if (endHourNum < parseInt(startHour) || (endHourNum === parseInt(startHour) && parseInt(endMin) < parseInt(startMin))) {
+                endHourNum += 24;
+            }
+            return (endHourNum - parseInt(startHour)) + (parseInt(endMin) - parseInt(startMin)) / 60;
+        }
+
+        window.quickSubmitOBG = async function(e) {
+            e.preventDefault();
+            const projectId = parseInt(document.getElementById('projectId').value);
+            const projects = await apiCall('/projects');
+            const selectedProject = projects.find(p => p.id === projectId);
+            const clockDate = document.getElementById('clockDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const workContent = document.getElementById('workContent').value;
+            
+            let workHours = calculateCrossDayHours(startTime, endTime);
+            workHours = Math.max(0, workHours.toFixed(1));
+            
+            if (workHours <= 0) {
+                showToast('结束时间必须大于开始时间！', 'warning');
+                return;
+            }
+            
+            try {
+                await apiCall('/project-clocks', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: currentUser.id, user_name: currentUser.real_name, team: currentUser.team || '', project_id: projectId, project_name: selectedProject?.project_name || '', clock_date: clockDate, work_type: '开发', start_time: startTime, end_time: endTime, work_hours: workHours, work_content: workContent, status: '正常', manual_entry_by: currentUser.id })
+                });
+                showToast(`✅ OBG打卡成功！工时：${workHours}小时`, 'success');
+                await loadPage('projectClock');
+            } catch(e) { showToast('打卡失败: ' + e.message, 'error'); }
+        };
+
+        // OBG打卡列表（支持编辑删除）
+        async function loadProjectClockList(container) {
+            try {
+                const data = await apiCall('/project-clocks?page=1&page_size=100');
+                // 普通员工也能编辑删除自己的记录
+                const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'hrbp';
+                container.innerHTML = `
+                    <div class="page-header"><h2>OBG打卡管理</h2></div>
+                    <div class="quick-clock"><div class="clock-card"><h4>📁 快捷OBG打卡</h4><button class="btn-primary" style="width:100%" onclick="quickOBGClock()">项目打卡</button></div></div>
+                    <div class="card"><div class="card-header"><h3>📁 OBG打卡记录</h3></div>
+                    <table class="data-table"><thead><tr><th>日期</th><th>项目</th><th>开始时间</th><th>结束时间</th><th>工作时长</th><th>工作内容</th><th>状态</th><th>操作</th></tr></thead><tbody>
+                        ${data.list?.length ? data.list.map(r => `<tr><td style="white-space:nowrap">${r.clock_date}</td><td>${r.project_name}</td><td>${r.start_time || '-'}</td><td>${r.end_time || '-'}</td><td>${r.work_hours}</td><td>${r.work_content?.substring(0, 30) || '-'}</td><td><span class="status-badge status-normal">${r.status}</span></td><td><button class="btn-warning" onclick="editProjectClock(${r.id})">编辑</button><button class="btn-danger" onclick="deleteProjectClock(${r.id})">删除</button></td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center">暂无数据</td></tr>'}
+                    </tbody>
+                </table>
+                </div>
+            `;
+            } catch(e) { container.innerHTML = `<div class="card">加载失败: ${e.message}</div>`; }
+        }
+
+        // 编辑OBG打卡
+        window.editProjectClock = async function(id) {
+            const data = await apiCall('/project-clocks?page=1&page_size=100');
+            const r = data.list?.find(p => p.id === id);
+            if (!r) return;
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>编辑OBG打卡</h2></div><div class="card"><form onsubmit="updateProjectClock(event, ${id})">
+                <div class="form-group"><label>日期</label><input type="date" id="clockDate" value="${r.clock_date}" required></div>
+                <div class="form-row"><div class="form-group"><label>开始时间</label><input type="time" id="startTime" value="${r.start_time || ''}"></div><div class="form-group"><label>结束时间</label><input type="time" id="endTime" value="${r.end_time || ''}"></div><div class="form-group"><label>工作时长</label><input type="number" id="workHours" step="0.5" value="${r.work_hours}" required></div></div>
+                <div class="form-group"><label>工作内容</label><textarea id="workContent" rows="3" required>${r.work_content}</textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">更新</button><button type="button" class="btn-secondary" onclick="loadPage('projectClock')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.updateProjectClock = async function(e, id) {
+            e.preventDefault();
+            try {
+                await apiCall('/project-clocks', {
+                    method: 'PUT',
+                    body: JSON.stringify({ id, start_time: document.getElementById('startTime').value || null, end_time: document.getElementById('endTime').value || null, work_hours: parseFloat(document.getElementById('workHours').value), work_content: document.getElementById('workContent').value })
+                });
+                showToast('更新成功', 'success');
+                await loadPage('projectClock');
+            } catch(e) { showToast('更新失败', 'error'); }
+        };
+
+        window.deleteProjectClock = async function(id) {
+            if (!confirm('确定删除这条OBG打卡记录吗？')) return;
+            try {
+                await apiCall('/project-clocks', { method: 'DELETE', body: JSON.stringify({ id }) });
+                showToast('删除成功', 'success');
+                await loadPage('projectClock');
+            } catch(e) { showToast('删除失败', 'error'); }
+        };
+
+        window.showProjectClockForm = async function() {
+            const users = await apiCall('/users?role=employee&page_size=100');
+            const projects = await apiCall('/projects');
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>手动录入OBG打卡</h2></div><div class="card"><form onsubmit="submitProjectClock(event)">
+                <div class="form-group"><label>员工</label><select id="userId" required><option value="">请选择</option>${users.list?.map(u => `<option value="${u.id}">${u.real_name}</option>`).join('')}</select></div>
+                <div class="form-group"><label>项目</label><select id="projectId" required><option value="">请选择</option>${projects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('')}</select></div>
+                <div class="form-group"><label>打卡日期</label><input type="date" id="clockDate" required value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-row"><div class="form-group"><label>开始时间</label><input type="time" id="startTime"></div><div class="form-group"><label>结束时间</label><input type="time" id="endTime"></div><div class="form-group"><label>工作时长</label><input type="number" id="workHours" step="0.5" required></div></div>
+                <div class="form-group"><label>工作内容</label><textarea id="workContent" rows="3" required></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">保存</button><button type="button" class="btn-secondary" onclick="loadPage('projectClock')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.submitProjectClock = async function(e) {
+            e.preventDefault();
+            const userId = parseInt(document.getElementById('userId').value);
+            const projectId = parseInt(document.getElementById('projectId').value);
+            const projects = await apiCall('/projects');
+            const users = await apiCall('/users?role=employee&page_size=100');
+            const project = projects.find(p => p.id === projectId);
+            const user = users.list?.find(u => u.id === userId);
+            try {
+                await apiCall('/project-clocks', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: userId, user_name: user?.real_name || '', team: user?.team || '', project_id: projectId, project_name: project?.project_name || '', clock_date: document.getElementById('clockDate').value, work_type: '开发', start_time: document.getElementById('startTime').value || null, end_time: document.getElementById('endTime').value || null, work_hours: parseFloat(document.getElementById('workHours').value), work_content: document.getElementById('workContent').value, status: '正常', manual_entry_by: currentUser.id })
+                });
+                showToast('保存成功', 'success');
+                await loadPage('projectClock');
+            } catch(e) { showToast('保存失败', 'error'); }
+        };
+
+        // ========== 资源日历 ==========
+        async function loadResourcePage(container) {
+            try {
+                const resources = await apiCall('/resources?page=1&page_size=100');
+                const bookings = await apiCall('/resource-bookings?page=1&page_size=200');
+                window.resourcesData = resources.list || [];
+                window.bookingsData = bookings.list || [];
+                renderCalendar(container);
+            } catch(e) { container.innerHTML = `<div class="card">加载失败: ${e.message}</div>`; }
+        }
+
+        function renderCalendar(container, selectedResourceId = window.selectedResourceId) {
+            const now = window.currentDate || new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startWeekday = firstDay.getDay();
+            const daysInMonth = lastDay.getDate();
+            
+            let daysHtml = '';
+            for (let i = 0; i < startWeekday; i++) daysHtml += '<div class="calendar-day" style="background:transparent"></div>';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const dayBookings = (window.bookingsData || []).filter(b => b.book_date === dateStr && (!selectedResourceId || b.resource_id === selectedResourceId));
+                const isToday = dateStr === new Date().toISOString().split('T')[0];
+                daysHtml += `<div class="calendar-day ${isToday ? 'today' : ''}" onclick="showBookingForm('${dateStr}')"><div class="day-number">${day}</div><div class="day-bookings">${dayBookings.map(b => `<div class="booking-tag">${b.time_slot}: ${b.purpose}</div>`).join('')}</div></div>`;
+            }
+            
+            container.innerHTML = `<div class="page-header"><h2>资源日历</h2></div><div class="resource-list">${(window.resourcesData || []).map(r => `<div class="resource-card ${window.selectedResourceId === r.id ? 'selected' : ''}" onclick="selectResource(${r.id})"><div class="resource-name">${r.resource_name}</div><div class="resource-info">${r.resource_type} | ${r.location || '-'}</div></div>`).join('')}</div>
+                <div class="calendar-container"><div class="calendar-header"><div class="calendar-title">${year}年${month+1}月</div><div class="calendar-nav"><button onclick="prevMonth()">◀ 上月</button><button onclick="nextMonth()">下月 ▶</button></div></div>
+                <div class="calendar-weekdays">${['日','一','二','三','四','五','六'].map(d => `<div>${d}</div>`).join('')}</div><div class="calendar-days">${daysHtml}</div></div>`;
+        }
+
+        window.selectResource = async function(id) {
+            window.selectedResourceId = id;
+            const bookings = await apiCall(`/resource-bookings?resource_id=${id}&page=1&page_size=200`);
+            window.bookingsData = bookings.list || [];
+            renderCalendar(document.getElementById('pageContent'), id);
+        };
+
+        window.prevMonth = function() {
+            if (!window.currentDate) window.currentDate = new Date();
+            window.currentDate.setMonth(window.currentDate.getMonth() - 1);
+            renderCalendar(document.getElementById('pageContent'), window.selectedResourceId);
+        };
+
+        window.nextMonth = function() {
+            if (!window.currentDate) window.currentDate = new Date();
+            window.currentDate.setMonth(window.currentDate.getMonth() + 1);
+            renderCalendar(document.getElementById('pageContent'), window.selectedResourceId);
+        };
+
+        window.showBookingForm = async function(date) {
+            if (!window.selectedResourceId) { showToast('请先选择一个资源', 'warning'); return; }
+            const resource = (window.resourcesData || []).find(r => r.id === window.selectedResourceId);
+            const content = document.getElementById('pageContent');
+            content.innerHTML = `<div class="page-header"><h2>预约资源</h2></div><div class="card"><form onsubmit="submitBooking(event, '${date}')">
+                <div class="form-group"><label>资源</label><input type="text" readonly value="${resource?.resource_name}"></div>
+                <div class="form-group"><label>预约日期</label><input type="text" readonly value="${date}"></div>
+                <div class="form-group"><label>时间段</label><select id="timeSlot" required><option>全天</option><option>上午</option><option>下午</option><option>晚上</option></select></div>
+                <div class="form-group"><label>用途</label><input type="text" id="purpose" required></div>
+                <div class="form-group"><label>备注</label><textarea id="remark" rows="2"></textarea></div>
+                <div class="form-actions"><button type="submit" class="btn-primary">提交预约</button><button type="button" class="btn-secondary" onclick="loadPage('resource')">取消</button></div>
+            </form></div>`;
+        };
+
+        window.submitBooking = async function(e, date) {
+            e.preventDefault();
+            try {
+                await apiCall('/resource-bookings', {
+                    method: 'POST',
+                    body: JSON.stringify({ resource_id: window.selectedResourceId, resource_name: (window.resourcesData||[]).find(r=>r.id===window.selectedResourceId)?.resource_name, book_date: date, time_slot: document.getElementById('timeSlot').value, purpose: document.getElementById('purpose').value, remark: document.getElementById('remark').value })
+                });
+                showToast('预约成功', 'success');
+                await loadPage('resource');
+            } catch(e) { showToast('预约失败: ' + e.message, 'error'); }
+        };
+
+        // 启动
+        if (token && currentUser) { renderMain(); }
+        else if (token) { fetch('/api/user/me', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()).then(u => { currentUser = u; renderMain(); }).catch(() => renderLogin()); }
+        else { renderLogin(); }
+    </script>
+</body>
+</html>
